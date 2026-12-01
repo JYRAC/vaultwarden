@@ -44,7 +44,7 @@ services:
      # GATE_CHILD_CMD / GATE_CHILD_ENV / GATE_UPSTREAM / GATE_UPSTREAM_HEALTH_PATH / GATE_WAIT_READY_SEC は、
      # Dockerfile で設定済み。Vaultwarden には、公開の読み取りの例外（GATE_PUBLIC_RULES）は、無い。
      - key: GATE_MODE
-       value: "observe"
+       value: "enforce"
      - key: GATE_DB_HOST
        value: "aws-0-us-west-2.pooler.supabase.com"
      - key: GATE_DB_PORT
