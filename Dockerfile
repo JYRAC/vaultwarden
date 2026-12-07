@@ -19,7 +19,7 @@ RUN go mod init gate && \
     go build -trimpath -ldflags="-s -w" -o /out/gate .
 
 # NetBird クライアントを取得
-FROM alpine:3.24 AS netbird-download
+FROM alpine:3.25 AS netbird-download
 ARG NETBIRD_VERSION=0.81.5
 RUN apk add --no-cache curl && \
     curl -fsSL -o /tmp/netbird.tar.gz \
@@ -39,7 +39,7 @@ RUN go mod init nbtcp && \
 # Vaultwarden が、Casdoor の内部口の証明書を検証するための、ルート証明書だけを取り出す。
 #   openbao/ca.crt は、複数枚のバンドル（旧い自己署名の証明書 + ルート）。CA（CA:TRUE）のものだけを使う。
 #   ルートは、名前制約つき（netbird.cloud と jyrac.stki.org のみ）なので、他の名前には使えない。
-FROM alpine:3.24 AS trust-root
+FROM alpine:3.25 AS trust-root
 RUN apk add --no-cache openssl
 COPY openbao/ca.crt /tmp/ca.crt
 RUN mkdir -p /out /tmp/split && cd /tmp/split && \
