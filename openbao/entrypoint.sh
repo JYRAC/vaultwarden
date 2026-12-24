@@ -67,6 +67,10 @@ else
 fi
 echo "CASDOOR_VIA=$CASDOOR_VIA host=$CASDOOR_HOST"
 
+# rclone（S3）へも NetBird 経由で出る。TLS は nbtcp が張り、手元は平文（127.0.0.2）で受ける。
+CASDOOR_NB_ADDR="$RCLONE_NB_ADDR" NBTCP_LISTEN=127.0.0.2:8210 \
+  NBTCP_UPSTREAM_TLS=1 NBTCP_TLS_NAME=rclone.netbird.cloud NBTCP_TLS_CA=/etc/openbao/s3-trust.crt nbtcp >&2 &
+
 unwrap() {
   bao unwrap -field=token "$OPENBAO_WRAPPED_TOKEN" 2>/tmp/unwrap.err
 }

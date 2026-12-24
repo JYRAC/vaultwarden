@@ -27,6 +27,14 @@ RUN apk add --no-cache curl && \
     mkdir -p /tmp/netbird-bin && \
     tar -xzf /tmp/netbird.tar.gz -C /tmp/netbird-bin netbird
 
+# Litestream を取得
+FROM alpine:3.24 AS litestream-download
+ARG LITESTREAM_VERSION=0.5.17
+RUN apk add --no-cache curl && \
+    curl -fsSL -o /tmp/litestream.tar.gz \
+      "https://github.com/benbjohnson/litestream/releases/download/v${LITESTREAM_VERSION}/litestream-${LITESTREAM_VERSION}-linux-x86_64.tar.gz" && \
+    tar -xzf /tmp/litestream.tar.gz -C /tmp litestream
+
 # Casdoor（SSO）への、NetBird 経由の TCP 中継をビルド（標準ライブラリのみ）
 FROM golang:1.27-alpine AS nbtcp-build
 ENV GOTOOLCHAIN=auto \
@@ -64,6 +72,18 @@ RUN curl -fsSL -o /tmp/bao.tar.gz \
 COPY --from=netbird-download /tmp/netbird-bin/netbird /usr/local/bin/netbird
 COPY --from=gate-build /out/gate /app/gate
 COPY --from=nbtcp-build /out/nbtcp /usr/local/bin/nbtcp
+COPY --from=litestream-download /tmp/litestream /usr/local/bin/litestream
+COPY openbao/litestream.yml /etc/litestream.yml
+COPY openbao/start.sh /start.sh
+# nbtcp が rclone の証明書を検証するための束（システムの証明書 + OpenBao の CA + rclone の CA）
+COPY openbao/ca.crt /tmp/root-ca.crt
+COPY openbao/rclone-ca.crt /tmp/rclone-ca.crt
+RUN mkdir -p /etc/openbao && \
+    cat /etc/ssl/certs/ca-certificates.crt /tmp/root-ca.crt /tmp/rclone-ca.crt | tr -d '\r' > /etc/openbao/s3-trust.crt && \
+    rm /tmp/root-ca.crt /tmp/rclone-ca.crt && \
+    sed -i 's/\r$//' /start.sh && chmod +x /start.sh
+ENV DATABASE_URL=/data/db.sqlite3 \
+    RCLONE_NB_ADDR=100.125.61.26:8210
 # ルート証明書を、システムの信頼する証明書に入れる（Vaultwarden の SSO の通信が、Casdoor の証明書を検証できるように）。
 # 名前制約つきのルートなので、netbird.cloud と jyrac.stki.org 以外の名前の証明書は、信頼されない。
 COPY --from=trust-root /out/ /usr/local/share/ca-certificates/
