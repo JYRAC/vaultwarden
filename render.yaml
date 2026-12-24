@@ -40,19 +40,15 @@ services:
        value: "info"
      - key: IP_HEADER
        value: "CF-Connecting-IP"
-     # ---- IPゲート（GATE_DB_USER / GATE_DB_PASSWORD は、Agentが出すので、ここには書かない）----
+     # ---- IPゲート（GATE_POLICY_KEY は、Agentが出すので、ここには書かない）----
      # GATE_CHILD_CMD / GATE_CHILD_ENV / GATE_UPSTREAM / GATE_UPSTREAM_HEALTH_PATH / GATE_WAIT_READY_SEC は、
      # Dockerfile で設定済み。Vaultwarden には、公開の読み取りの例外（GATE_PUBLIC_RULES）は、無い。
      - key: GATE_MODE
        value: "enforce"
-     - key: GATE_DB_HOST
-       value: "aws-0-us-west-2.pooler.supabase.com"
-     - key: GATE_DB_PORT
-       value: "6543"
-     - key: GATE_DB_NAME
-       value: "postgres"
-     - key: GATE_DB_SSLMODE
-       value: "require"
+     - key: GATE_POLICY_URL
+       value: "https://gate-allow.jyrac.stki.org/v1/policy"
+     - key: GATE_POLICY_APP
+       value: "vaultwarden"
      - key: GATE_DENIED_URL
        value: "https://gate.jyrac.stki.org/denied"
      - key: GATE_REDIRECT_URL
