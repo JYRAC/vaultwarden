@@ -46,7 +46,7 @@ RUN mkdir -p /out /tmp/split && cd /tmp/split && \
     test -n "$(ls /out)" && ls /out
 
 # ※ FROM の版は、手元の最新に合わせること（これは、送ってもらった zip の版）
-FROM vaultwarden/server:1.37.5
+FROM vaultwarden/server:1.38.0
 
 ARG BAO_VERSION=2.7.3
 RUN curl -fsSL -o /tmp/bao.tar.gz \
